@@ -7,7 +7,7 @@
 - Дата: 22.12.2026
 - Автор: Борщ А. С., група ПЗПІ-23-4, e-mail anatolii.borshch@nure.com
 - Ліцензія: MIT
-- Посилання на архів: <посилання на Google Disk>()
+- Посилання на архів: [<посилання на Google Disk>](https://drive.google.com/file/d/13OQ4DuNkjlQ_0ciwrXJUkGluK_c0dvPr/view?usp=sharing)
 
 ## 2. Призначення
 
