@@ -1,0 +1,13 @@
+.env
+.venv/
+workbench.db
+*.db
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+chroma_data/
+*.lnk
+logs/
+*.zip
+kb-vault
+docs
