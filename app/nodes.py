@@ -16,6 +16,14 @@ CONFIRM_ID = "confirm_publish"
 TECHNICAL = ("accuracy", "depth", "examples")
 COMMUNICATION = ("structure", "clarity", "relevance")
 CRITERIA = TECHNICAL + COMMUNICATION
+CRITERION_LABELS = {
+    "accuracy": "Точність",
+    "depth": "Глибина",
+    "examples": "Приклади",
+    "structure": "Структура",
+    "clarity": "Ясність",
+    "relevance": "Відповідність питанню",
+}
 
 REQUEST = re.compile(r"Питання\s*:\s*(?P<question>.+?)\s*Відповідь\s*:\s*(?P<answer>.+)", re.IGNORECASE | re.DOTALL)
 
@@ -231,6 +239,15 @@ def human_lines(state: dict) -> list[str]:
     return [*lines, ""]
 
 
+def label(criterion: str) -> str:
+    return CRITERION_LABELS.get(criterion, criterion)
+
+
+def drafts_text(count: int) -> str:
+    noun = "чернетки" if count % 10 == 1 and count % 100 != 11 else "чернеток"
+    return f"{count} {noun}"
+
+
 def render_report(state: dict) -> str:
     scores = state.get("scores") or {}
     feedback = state.get("draft") or {}
@@ -246,7 +263,7 @@ def render_report(state: dict) -> str:
         "| Критерій | Бал | Цитата з відповіді | Коментар |",
         "|---|---|---|---|",
         *[
-            f"| {n} | {r['score']}/2{' (знижено: немає підтвердженої цитати)' if r.get('capped') else ''} | {r['evidence'] or '—'} | {r['comment']} |"
+            f"| {label(n)} | {r['score']}/2{' (знижено: немає підтвердженої цитати)' if r.get('capped') else ''} | {r['evidence'] or '—'} | {r['comment']} |"
             for n, r in scores.items()
         ],
         "",
@@ -261,14 +278,14 @@ def render_report(state: dict) -> str:
         *[f"- {s}" for s in feedback.get("strengths", [])],
         "",
         "## Що покращити",
-        *[f"- **{i['criterion']}**: {i['advice']}" for i in feedback.get("improvements", [])],
+        *[f"- **{label(i['criterion'])}**: {i['advice']}" for i in feedback.get("improvements", [])],
         "",
         "## Каркас зразкової відповіді",
         *[f"- {p}" for p in feedback.get("model_answer_outline", [])],
         "",
         *human_lines(state),
         "## Рішення",
-        f"{verdict.get('decision', '?')} після {state.get('drafts', 0)} чернеток "
+        f"{verdict.get('decision', '?')} після {drafts_text(state.get('drafts', 0))} "
         f"(причина зупинки: {state.get('stop_reason', '?')}).",
     ]
     if verdict.get("decision") != "APPROVE" and verdict.get("comments"):
